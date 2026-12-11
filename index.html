@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS Ed Study Planner</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d2530;--mut:#5b6573;--acc:#0b5d57;--acc2:#e8f3f1;--bd:#d9d7cf;--warn:#b4531a}
+@media(prefers-color-scheme:dark){:root{--bg:#141a1f;--card:#1c242b;--ink:#e9edf0;--mut:#9aa6b2;--acc:#5fc4b8;--acc2:#1f3a38;--bd:#33404a;--warn:#f0a066}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 12px;max-width:900px;margin:auto}h1{margin:0 0 4px;font-size:1.8rem}header p{margin:0;color:var(--mut)}
+main{max-width:900px;margin:auto;padding:0 20px 40px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}nav button{font:inherit;padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:20px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:20px}section.on{display:block}
+label{display:block;margin:10px 0 3px;font-weight:bold;font-size:.92rem}input,select,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 16px}
+.btn{font:inherit;margin-top:14px;padding:9px 18px;background:var(--acc);color:#fff;border:0;border-radius:6px;cursor:pointer}
+.out{margin-top:16px;padding:14px;background:var(--acc2);border-radius:8px}.big{font-size:1.5rem;font-weight:bold;color:var(--acc)}
+.note{color:var(--mut);font-size:.88rem}.warn{color:var(--warn)}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--bd);padding:5px 8px;text-align:left}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.chk input{width:auto;margin-top:6px}h2{margin-top:0}h3{margin:18px 0 4px;font-size:1rem;color:var(--acc)}
+footer{max-width:900px;margin:auto;padding:0 20px 30px;color:var(--mut);font-size:.85rem}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{nav,.btn{display:none}section{display:block!important;border:0}}
+</style></head><body>
+<header><h1>CS Ed Study Planner</h1><p>A free research-design toolkit for computer science education studies: power and sample size (including classroom clustering), scale reliability, and an ethics and validity checklist. Everything runs in your browser; no data leave your device.</p></header>
+<main>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="p">1. Power &amp; sample size</button><button role="tab" aria-selected="false" data-t="r">2. Survey reliability</button><button role="tab" aria-selected="false" data-t="c">3. Ethics &amp; validity</button><button role="tab" aria-selected="false" data-t="s">4. Study plan summary</button></nav>
+
+<section id="p" class="on"><h2>Power and sample size</h2>
+<div class="grid"><div><label for="dz">Design</label><select id="dz"><option value="ind">Two groups: independent t-test (Cohen's d)</option><option value="pair">Pre/post or paired t-test (Cohen's d)</option><option value="cor">Correlation (r)</option><option value="prp">Two proportions (e.g., pass rates)</option></select></div>
+<div><label for="es" id="esl">Expected effect size d</label><input id="es" type="number" step="0.01" value="0.5"></div>
+<div id="p2w" hidden><label for="p2">Proportion in comparison group</label><input id="p2" type="number" step="0.01" value="0.40"></div>
+<div><label for="al">Significance level (two-sided)</label><input id="al" type="number" step="0.01" value="0.05"></div>
+<div><label for="pw">Target power</label><input id="pw" type="number" step="0.01" value="0.80"></div>
+<div><label for="at">Expected attrition (%)</label><input id="at" type="number" value="10"></div></div>
+<h3>Students nested in classrooms? (cluster randomization, two-group designs)</h3>
+<div class="grid"><div><label for="cm">Average students per classroom</label><input id="cm" type="number" value="1"></div><div><label for="ic">Intraclass correlation (ICC)</label><input id="ic" type="number" step="0.01" value="0.05"></div></div>
+<p class="note">Leave classroom size at 1 for individually randomized studies. Choose the ICC from published literature or your own pilot data; the default is a placeholder, not a finding.</p>
+<button class="btn" id="go">Calculate</button><div class="out" id="po" aria-live="polite">Enter values and press Calculate.</div>
+<h3>Check the power of a sample you already have</h3><div class="grid"><div><label for="hn">Participants per group (or total pairs / total n)</label><input id="hn" type="number" value="40"></div></div><button class="btn" id="go2">Compute achieved power</button><div class="out" id="po2" aria-live="polite"></div></section>
+
+<section id="r"><h2>Survey reliability (Cronbach's alpha)</h2>
+<p>Paste item scores: one row per respondent, one column per item, separated by commas, tabs or spaces. Numeric only, no header, complete cases only.</p>
+<label for="rd">Item scores</label><textarea id="rd" rows="8" placeholder="4,5,4,3&#10;2,3,2,2"></textarea>
+<button class="btn" id="rg">Compute reliability</button> <button class="btn" id="ex">Load fictional practice data</button>
+<div class="out" id="ro" aria-live="polite">Results appear here.</div>
+<p class="note">The practice data are fictional and exist only to demonstrate the tool; they are not research evidence. Alpha is one estimate of internal consistency; it does not establish validity. Treat common cut-offs (e.g., .70) as rough guides, not rules.</p></section>
+
+<section id="c"><h2>Ethics, equity and validity checklist</h2><div id="cl"></div><p class="note">Checked items feed the summary tab. Unchecked items are listed as "still to address."</p></section>
+
+<section id="s"><h2>Study plan summary</h2><label for="tt">Study title</label><input id="tt" placeholder="e.g., Effect of pair programming on introductory CS persistence">
+<button class="btn" id="sb">Build summary</button> <button class="btn" onclick="window.print()">Print / save as PDF</button> <button class="btn" id="cp">Copy text</button>
+<div class="out" id="so">Run the calculator first, then build your summary.</div></section>
+</main>
+<footer>Method: noncentral t power by numerical integration; correlation by Fisher z; proportions by Cohen's h; design effect = 1 + (m − 1) × ICC. Power values were checked against SciPy (see tests/ in the repository). Cluster designs use the design-effect approximation and ignore reduced degrees of freedom, so treat them as planning estimates. This tool supports planning; it does not replace a statistician or your IRB.</footer>
+<script src="stats.js"></script>
+<script>
+const $=id=>document.getElementById(id);let last=null;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+const LAB={ind:'Expected effect size d',pair:'Expected effect size d',cor:'Expected correlation r',prp:'Proportion in intervention group'};
+$('dz').onchange=()=>{const v=$('dz').value;$('esl').textContent=LAB[v];$('es').value={ind:.5,pair:.5,cor:.3,prp:.55}[v];$('p2w').hidden=v!=='prp'};
+function fnFor(v,es,p2,a){return v==='ind'?n=>Stats.powerIndependent(es,n,a):v==='pair'?n=>Stats.powerPaired(es,n,a):v==='cor'?n=>Stats.powerCorrelation(es,n,a):n=>Stats.powerProportions(es,p2,n,a)}
+function read(){return{v:$('dz').value,es:+$('es').value,p2:+$('p2').value,a:+$('al').value,pw:+$('pw').value,at:+$('at').value/100,m:Math.max(1,+$('cm').value),icc:+$('ic').value}}
+function valid(x){return x.a>0&&x.a<.5&&x.pw>.5&&x.pw<.999&&x.es>0&&(x.v!=='cor'||x.es<1)&&(x.v!=='prp'||(x.es<1&&x.p2>0&&x.p2<1&&x.es!==x.p2))&&x.at>=0&&x.at<.9&&x.icc>=0&&x.icc<1}
+$('go').onclick=()=>{const x=read();if(!valid(x)){$('po').innerHTML='<span class="warn">Please check your inputs (e.g., effect size above 0, power between .5 and .999, proportions different and between 0 and 1).</span>';return}
+ const n=Stats.findN(fnFor(x.v,x.es,x.p2,x.a),x.pw,x.v==='cor'?4:3,200000);if(!n){$('po').textContent='Required sample exceeds 200,000; the effect is too small to detect practically.';return}
+ const grp=x.v==='ind'||x.v==='prp',de=grp?Stats.designEffect(x.m,x.icc):1,nAdj=Math.ceil(n*de),enr=Math.ceil(nAdj/(1-x.at));
+ const unit=grp?'participants per group':x.v==='pair'?'pairs (participants measured twice)':'participants';
+ let h=`<div class="big">${enr.toLocaleString()} ${unit} to enroll</div><table><tr><td>Analyzable sample, individually randomized</td><td>${n.toLocaleString()}</td></tr>`;
+ let cl=null;if(grp&&x.m>1){cl=Math.ceil(nAdj/x.m);h+=`<tr><td>Design effect (m=${x.m}, ICC=${x.icc})</td><td>${de.toFixed(2)}</td></tr><tr><td>After clustering</td><td>${nAdj.toLocaleString()} per group (about ${cl} classrooms per group)</td></tr>`}
+ h+=`<tr><td>After ${Math.round(x.at*100)}% attrition</td><td>${enr.toLocaleString()}</td></tr></table>`;
+ if(x.v==='ind'&&x.es>=.8)h+='<p class="note">Large assumed effects are rare in education research; consider planning for a smaller one.</p>';
+ $('po').innerHTML=h;last={x,n,de,nAdj,enr,unit,cl}};
+$('go2').onclick=()=>{const x=read(),n=+$('hn').value;if(!valid(x)||n<4){$('po2').textContent='Check inputs above and use n of at least 4.';return}$('po2').innerHTML=`Achieved power: <span class="big">${(fnFor(x.v,x.es,x.p2,x.a)(n)*100).toFixed(1)}%</span> <span class="note">(before any clustering adjustment)</span>`};
+function parse(t){return t.trim().split(/\r?\n/).map(l=>l.trim().split(/[,\t; ]+/).map(Number)).filter(r=>r.length>1)}
+$('rg').onclick=()=>{const rows=parse($('rd').value),o=$('ro');if(rows.length<3||rows.some(r=>r.length!==rows[0].length||r.some(isNaN))){o.innerHTML='<span class="warn">Need at least 3 complete numeric rows with the same number of items.</span>';return}
+ if(rows[0].length<3){o.innerHTML='<span class="warn">Use at least 3 items.</span>';return}
+ const R=Stats.reliability(rows);if(!isFinite(R.alpha)){o.innerHTML='<span class="warn">Total score has no variance.</span>';return}
+ o.innerHTML=`<div class="big">α = ${R.alpha.toFixed(3)}</div><p>${R.n} respondents, ${R.k} items.${R.n<30?' <span class="warn">Small sample: the estimate is unstable.</span>':''}</p><table><tr><th>Item</th><th>Corrected item-total r</th><th>α if item deleted</th></tr>${R.items.map(i=>`<tr><td>${i.item}</td><td>${i.itemRest.toFixed(2)}</td><td>${isNaN(i.alphaIfDeleted)?'-':i.alphaIfDeleted.toFixed(3)}${i.alphaIfDeleted>R.alpha+.01?' <span class="warn">(higher: review item)</span>':''}</td></tr>`).join('')}</table>`;last=last||{};last.alpha=R};
+$('ex').onclick=()=>{$('rd').value='4,4,5,4\n2,3,2,3\n5,4,5,5\n3,3,4,3\n1,2,2,1\n4,5,4,4\n3,2,3,3\n5,5,4,5\n2,2,3,2\n4,3,4,4';$('rg').click()};
+const CL=[['Internal validity','Comparison group or baseline measure planned (not post-test only)'],['Internal validity','Threats such as instructor effects, maturation and attrition are identified with a mitigation'],['Construct validity','Instruments are validated for this population; reliability will be reported'],['Statistical conclusion','Sample size justified a priori and the analysis plan fixed before data collection'],['External validity','Limits on generalizing beyond this school, course or level are stated'],['Ethics','IRB review or exemption sought; participation is voluntary and grades are not affected'],['Ethics','Parental consent and student assent plan for minors; FERPA-protected records handled appropriately'],['Ethics','Data minimization, de-identification and secure storage plan documented'],['Equity','Subgroups (e.g., gender, race/ethnicity, income, disability) are planned for with enough participants to report'],['Equity','Instruments, platforms and tasks are accessible (screen readers, language, bandwidth)'],['Equity','Findings will be reported without deficit framing of student groups'],['Reporting','Limitations, null results and effect sizes with intervals will be reported honestly']];
+$('cl').innerHTML=CL.map((c,i)=>`<div class="chk"><input type="checkbox" id="k${i}"><label for="k${i}" style="margin:0;font-weight:normal"><b>${c[0]}:</b> ${c[1]}</label></div>`).join('');
+function summary(){const t=$('tt').value||'(untitled study)',L=[`STUDY PLAN: ${t}`,''];
+ if(last&&last.n){const x=last.x,d={ind:'two-group independent t-test',pair:'paired t-test',cor:'correlation',prp:'two-proportion comparison'}[x.v];
+  L.push('SAMPLE SIZE JUSTIFICATION',`A priori power analysis for a ${d} (two-sided alpha = ${x.a}, power = ${x.pw}) assuming ${x.v==='cor'?'r':x.v==='prp'?'proportions '+x.es+' vs '+x.p2:'d'}${x.v==='prp'?'':' = '+x.es} indicated ${last.n} ${last.unit.replace(' to enroll','')}.`+(last.de>1?` Allowing for classroom clustering (m = ${x.m}, assumed ICC = ${x.icc}; design effect ${last.de.toFixed(2)}) raises this to ${last.nAdj} per group.`:'')+` With ${Math.round(x.at*100)}% expected attrition, the study will enroll ${last.enr} ${last.unit}. Calculated with the CS Ed Study Planner; the assumed effect size is a planning value, not an observed result.`,'')}
+ else L.push('SAMPLE SIZE JUSTIFICATION','(Run tab 1 first.)','');
+ if(last&&last.alpha)L.push('INSTRUMENT RELIABILITY (pilot data entered by user)',`Cronbach's alpha = ${last.alpha.alpha.toFixed(3)} (${last.alpha.n} respondents, ${last.alpha.k} items).`,'');
+ const done=[],todo=[];CL.forEach((c,i)=>($('k'+i).checked?done:todo).push(`[${c[0]}] ${c[1]}`));
+ L.push(`CHECKLIST: ${done.length} of ${CL.length} items addressed`,...done.map(s=>'  [x] '+s),'STILL TO ADDRESS',...(todo.length?todo.map(s=>'  [ ] '+s):['  None']));return L.join('\n')}
+$('sb').onclick=()=>{$('so').innerHTML='';const p=document.createElement('pre');p.style.cssText='white-space:pre-wrap;font:inherit;margin:0';p.textContent=summary();$('so').appendChild(p)};
+$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(summary()).then(()=>$('cp').textContent='Copied')};
+</script></body></html>
